@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>Backup Lab · LX-101</title>
+<style>
+  @font-face { font-family: "Cairo"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("../fonts/cairo-arabic.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+061C, U+200F; }
+  @font-face { font-family: "Cairo"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("../fonts/cairo-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #f0f2f5;
+    --ink: #111b21;
+    --muted: #3b4a54;
+    --line: #d1d7db;
+    --wa-teal: #075e54;
+    --wa-teal-2: #0f766e;
+    --wa-green: #25d366;
+    --wa-bubble: #dcf8c6;
+    --wa-chat: #efeae2;
+    --now: #1d4ed8;
+    --err: #b42318;
+    --ok: #0f766e;
+    --cairo: "Cairo", "Segoe UI", Tahoma, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { background: var(--bg); color: var(--ink); }
+  body { margin: 0; min-height: 100%; font: 16px/1.6 var(--cairo); }
+  main { width: min(980px, calc(100% - 24px)); margin: 16px auto 48px; display: grid; gap: 18px; }
+  a { color: var(--wa-teal-2); font-weight: 700; }
+  h1 { margin: 0; font-size: 2rem; line-height: 1.2; color: var(--ink); letter-spacing: -0.02em; }
+  h2 { margin: 0; font-size: 1.25rem; line-height: 1.3; color: var(--ink); }
+  p { margin: 0; }
+  .nav { color: var(--muted); font-size: 14px; font-weight: 600; }
+  .nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  .gate {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 18px;
+    display: grid; gap: 12px; color: var(--ink); box-shadow: 0 1px 2px rgba(17,27,33,.06);
+  }
+  label { font-weight: 700; color: var(--ink); }
+  #name, #seat {
+    width: 100%; min-height: 48px; font: 16px/1.5 var(--cairo); color: var(--ink);
+    background: #fff; border: 1px solid #8696a0; border-radius: 12px; padding: 12px 14px;
+    direction: rtl; text-align: right;
+  }
+  button {
+    min-height: 48px; border: 0; border-radius: 12px; padding: 12px 16px;
+    background: var(--wa-teal-2); color: #fff; font: 700 16px/1.2 var(--cairo); cursor: pointer;
+  }
+  #start { width: 100%; }
+  button:disabled { opacity: .6; cursor: progress; }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--now); outline-offset: 2px; }
+  .msg { min-height: 1.4em; color: var(--muted); font-weight: 600; }
+  .msg.err { color: var(--err); font-weight: 800; }
+  .msg.warn { color: #9a3412; font-weight: 800; }
+
+  .wa {
+    border-radius: 18px; overflow: hidden; border: 1px solid var(--line);
+    box-shadow: 0 10px 28px rgba(17,27,33,.08); background: #fff;
+  }
+  .wa-head {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--wa-teal); color: #fff; padding: 12px 14px; min-height: 68px;
+  }
+  .wa-logo {
+    width: 40px; height: 40px; border-radius: 10px; flex: none;
+    background: var(--wa-green); display: grid; place-items: center;
+  }
+  .wa-logo svg { width: 24px; height: 24px; display: block; }
+  .wa-avatar {
+    width: 44px; height: 44px; border-radius: 50%; flex: none;
+    background: #067a62; color: #fff; font: 800 16px/1 var(--cairo);
+    display: grid; place-items: center;
+  }
+  .wa-who { display: grid; gap: 2px; min-width: 0; flex: 1; }
+  .wa-who strong { font-size: 1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
+  .wa-who span { color: #e7ffdb; font-size: 13px; font-weight: 700; }
+  .wa-meta { color: #e7ffdb; font-size: 13px; font-weight: 800; text-align: left; direction: ltr; }
+
+  .wa-body {
+    background: var(--wa-chat);
+    padding: 18px 14px 22px;
+    min-height: 260px;
+    display: grid;
+    gap: 14px;
+    align-content: start;
+    color: var(--ink);
+  }
+  .wa-day {
+    justify-self: center; background: #fff; color: var(--ink);
+    font-size: 13px; font-weight: 800; border-radius: 8px; padding: 6px 12px;
+    box-shadow: 0 1px 1px rgba(0,0,0,.08);
+  }
+  .bubble-row { display: flex; justify-content: flex-start; }
+  .bubble {
+    position: relative; max-width: min(520px, 92%);
+    background: var(--wa-bubble); color: var(--ink);
+    border-radius: 8px 0 8px 8px; padding: 10px 12px 8px;
+    box-shadow: 0 1px 1.5px rgba(0,0,0,.12);
+  }
+  .bubble::before {
+    content: ""; position: absolute; top: 0; inset-inline-start: -8px;
+    border-style: solid; border-width: 0 0 10px 10px;
+    border-color: transparent transparent transparent var(--wa-bubble);
+  }
+  .bubble-name { color: #054c43; font-weight: 800; font-size: 13px; margin-bottom: 6px; }
+  #assignBlurb { white-space: pre-line; font-size: 15.5px; line-height: 1.55; font-weight: 650; color: var(--ink); }
+  .bubble-foot {
+    display: flex; justify-content: flex-end; gap: 6px; align-items: center;
+    margin-top: 8px; color: var(--muted); font-size: 12px; font-weight: 700; direction: ltr;
+  }
+  .cwd-line { color: var(--ink); font-size: 14px; font-weight: 700; }
+  .cwd-line bdi {
+    direction: ltr; unicode-bidi: isolate; font-family: "Ubuntu Mono", ui-monospace, monospace;
+    background: #fff; border: 1px solid #8696a0; border-radius: 6px; padding: 2px 6px; color: var(--ink);
+  }
+
+  .checklist { display: grid; gap: 10px; }
+  .checklist .kicker { color: var(--ink); font-weight: 800; font-size: 15px; }
+  .tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .tasks li {
+    display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start;
+    margin: 0; padding: 12px 14px; border-radius: 12px;
+    background: #fff; border: 1px solid var(--line); color: var(--ink);
+  }
+  .tasks li .mark {
+    width: 26px; height: 26px; border-radius: 999px; border: 2px solid #8696a0;
+    display: grid; place-items: center; color: transparent; font-weight: 800; line-height: 1;
+  }
+  .tasks li.done { background: #ecfdf5; border-color: #5eead4; color: #134e4a; }
+  .tasks li.done .mark { background: var(--wa-teal-2); border-color: var(--wa-teal-2); color: #fff; }
+  .tasks li.now-step { background: #eff6ff; border-color: #93c5fd; box-shadow: inset 3px 0 0 var(--now); }
+  .tasks li.now-step .mark { border-color: var(--now); color: var(--now); }
+  .tasks li .label { font-weight: 700; line-height: 1.5; color: inherit; }
+  .tasks li.done .label { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  .task bdi { direction: ltr; unicode-bidi: isolate; font-family: "Ubuntu Mono", ui-monospace, monospace; }
+
+  .top {
+    display: flex; justify-content: space-between; gap: 12px; align-items: center;
+    background: #fff; border: 1px solid var(--line); color: var(--ink); border-radius: 14px; padding: 14px 16px;
+  }
+  .top .muted { color: var(--muted); font-weight: 600; }
+  .score { margin: 0; font-size: 1.2rem; font-weight: 800; white-space: nowrap; display: flex; align-items: baseline; gap: 8px; color: var(--ink); }
+  .score bdi { font-variant-numeric: tabular-nums; color: var(--ok); }
+  .ask {
+    background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 16px; display: grid; gap: 8px;
+  }
+  .ask .kicker { color: var(--muted); font-weight: 700; font-size: 13px; }
+  .ask .task { font-size: 1.12rem; font-weight: 800; line-height: 1.6; color: var(--ink); }
+  .why { display: grid; gap: 8px; margin-top: 4px; background: #f0fdf4; border: 1px solid #86efac; border-radius: 12px; padding: 12px; color: #14532d; }
+  .why.show { animation: why-in .4s ease; }
+  .why-head { display: flex; align-items: center; gap: 10px; }
+  .why-mark { width: 34px; height: 34px; border-radius: 50%; background: var(--wa-teal-2); color: #fff; display: grid; place-items: center; flex: none; }
+  .why-body { margin: 0; color: #14532d; font-weight: 650; }
+  @keyframes why-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .stage { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(260px,.85fr); gap: 14px; align-items: stretch; min-width: 0; }
+  .wa, .checklist, .ask, .tty, .desk, .top { min-width: 0; }
+  .tty { background: #2a0e24; color: #f8f4f8; color-scheme: dark; border-radius: 16px; overflow: hidden; border: 1px solid #14060f; min-height: 400px; display: flex; flex-direction: column; }
+  .desk { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; min-height: 400px; display: flex; flex-direction: column; color: var(--ink); }
+  .desk-bar { background: var(--bg-soft); color: var(--ink); padding: 12px 16px; font-weight: 800; display: flex; justify-content: space-between; gap: 12px; align-items: center; border-bottom: 1px solid var(--line); }
+  #deskEffect { direction: ltr; font: 13px/1.3 "Ubuntu Mono", ui-monospace, monospace; color: var(--muted); font-weight: 700; }
+  .addr { margin: 12px 12px 0; min-height: 42px; display: flex; align-items: center; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; direction: ltr; text-align: left; font: 14px/1.4 "Ubuntu Mono", ui-monospace, monospace; color: var(--ink); font-weight: 700; }
+  .icons { display: flex; flex-wrap: wrap; gap: 14px; padding: 14px; align-content: flex-start; background: #fafafa; flex: 1; }
+  .icon { width: 88px; min-height: 80px; display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; font-size: 13px; color: var(--ink); font-weight: 700; }
+  .glyph { width: 46px; height: 38px; }
+  .icon.fresh .glyph { outline: 2px solid var(--wa-teal-2); outline-offset: 3px; border-radius: 6px; }
+  .icon.gone { opacity: .5; text-decoration: line-through; }
+  .pad { margin: 0 12px 12px; background: #fff; border: 1px solid var(--line); border-radius: 10px; min-height: 64px; padding: 10px; white-space: pre-wrap; direction: ltr; text-align: left; font: 14px/1.5 "Ubuntu Mono", ui-monospace, monospace; color: var(--ink); }
+  .tty-bar { display: flex; align-items: center; gap: 10px; background: #1a0a16; padding: 10px 14px; color: #f6eef4; font: 14px/1.2 "Ubuntu Mono", ui-monospace, monospace; direction: ltr; }
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+  .dots i:nth-child(1) { background: #ff5f56; }
+  .dots i:nth-child(2) { background: #ffbd2e; }
+  .dots i:nth-child(3) { background: #27c93f; }
+  .tty-title { margin-inline-start: auto; color: #f3e8f0; }
+  .tty-scroll { flex: 1; overflow: auto; padding: 14px 14px 8px; font: 15px/1.5 "Ubuntu Mono", ui-monospace, monospace; direction: ltr; text-align: left; color: #f8f4f8; }
+  .ps1 .user { color: #b6f56a; }
+  .ps1 .path { color: #9fd4ff; font-weight: 700; }
+  .cmd { color: #fff; }
+  .tout { margin: 0 0 6px; white-space: pre-wrap; color: #f4eef3; }
+  .dir { color: #9fd4ff; font-weight: 700; }
+  .tty-line { display: flex; align-items: center; gap: 8px; direction: ltr; padding: 10px 14px 14px; cursor: text; }
+  #cmd { flex: 1 1 auto; width: 100%; min-width: 0; min-height: 48px; border: 0; border-radius: 10px; background: #4e1d42; color: #fff; caret-color: #b6f56a; font: 17px/1.4 "Ubuntu Mono", ui-monospace, monospace; padding: 10px 12px; direction: ltr; text-align: left; unicode-bidi: isolate; }
+  #cmd::placeholder { color: #f0dcea; opacity: .85; }
+  #cmd:focus { outline: 2px solid #b6f56a; outline-offset: 2px; background: #5c2450; }
+
+  @media (max-width: 900px) {
+    .stage { grid-template-columns: 1fr; }
+    .tty, .desk { min-height: 280px; }
+  }
+  @media (max-width: 700px) {
+    body { overflow-x: hidden; }
+    main { width: 100%; margin: 0; padding: 12px 12px calc(20px + env(safe-area-inset-bottom)); gap: 12px; }
+    h1 { font-size: 1.45rem; }
+    .wa { border-radius: 14px; }
+    .wa-head { gap: 10px; padding: 10px 12px; }
+    .wa-meta { flex: none; }
+    .wa-body { padding: 14px 12px 16px; min-height: 0; }
+    .bubble { max-width: 100%; }
+    #assignBlurb { overflow-wrap: anywhere; }
+    .tasks li { padding: 12px; }
+    .tasks li .label { overflow-wrap: anywhere; }
+    .top { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px; }
+    .ask { padding: 12px; }
+    .task, .why-body, #deskEffect { overflow-wrap: anywhere; }
+    .stage { gap: 12px; }
+    .tty, .desk { min-height: 0; border-radius: 14px; }
+    .tty-scroll { max-height: 34vh; min-height: 96px; padding: 12px; font-size: 15px; }
+    .tty-bar { padding: 8px 10px; }
+    .tty-title { max-width: 58%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tty-line { flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 10px 12px; }
+    .ps1 { font: 14px/1.45 "Ubuntu Mono", ui-monospace, monospace; overflow-wrap: anywhere; }
+    #cmd { width: 100%; min-height: 48px; font-size: 16px; }
+    .desk-bar { flex-wrap: wrap; align-items: flex-start; padding: 10px 12px; }
+    #deskEffect { max-width: 100%; }
+    .addr { margin: 10px 10px 0; overflow-x: auto; white-space: nowrap; }
+    .icons { padding: 12px; gap: 10px; min-height: 120px; }
+    .icon { width: 72px; min-height: 76px; }
+    .pad { margin: 0 10px 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .why.show { animation: none; }
+  }
+  .report { background:#f0fdfa; border:1px solid #99f6e4; border-inline-start:5px solid var(--ok); border-radius:18px; padding:16px 18px; display:grid; gap:10px; }
+  .report h2 { margin:0; font-size:1.15rem; }
+  .report p { margin:0; }
+  .report-actions { display:flex; flex-wrap:wrap; gap:10px; }
+  .report-actions a { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:12px 18px; border-radius:12px; font-weight:700; text-decoration:none; }
+  .report-go { background:var(--ok); color:#fff; }
+  .report-dl { background:#fff; color:var(--ink); border:1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+  <p class="nav"><a id="labLink" href="../">معمل الأوامر</a></p>
+  <h1>معمل الباك أب</h1>
+
+  <section class="wa" aria-label="محادثة واتساب">
+    <header class="wa-head">
+      <span class="wa-logo" aria-hidden="true" title="WhatsApp">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm.01 1.67c2.2 0 4.26.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.39-4.19-1.15l-.3-.17-3.12.82.83-3.04-.2-.32a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.25 8.25-8.25zm4.52 10.6c-.25-.12-1.47-.72-1.7-.8-.23-.09-.39-.12-.56.12-.16.25-.64.8-.79.96-.14.17-.3.19-.55.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.3.37-.44.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.42h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74 2.49 1.07 2.49.71 2.94.67.45-.04 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.23-.17-.48-.29z"/></svg>
+      </span>
+      <span class="wa-avatar" aria-hidden="true">م</span>
+      <div class="wa-who">
+        <strong>م / عبدالرحمن</strong>
+        <span>متصل الآن</span>
+      </div>
+      <div class="wa-meta" id="waClock"></div>
+    </header>
+    <div class="wa-body">
+      <div class="wa-day" id="waDay">اليوم</div>
+      <div class="bubble-row">
+        <article class="bubble" aria-label="رسالة المدير">
+          <div class="bubble-name">م / عبدالرحمن</div>
+          <p id="assignBlurb">يا جماعة السيرفر واقف والملف مقفول (temporary.txt).
+محتاجين باك أب حالاً قبل ما نلمس حاجة.
+خدوا src (الـ source) وحطوه في backup.
+debug.log حطوه في logs.
+old_report سمّوه daily_report.
+امسحوا temporary.txt بعد ما تتأكدوا.
+وفي الآخر راجعوا الدنيا كلها.</p>
+          <div class="bubble-foot"><span id="waTime">16:08</span><span aria-hidden="true">✓✓</span></div>
+        </article>
+      </div>
+      <p class="cwd-line">الشغل هنا: <bdi id="assignCwd">~/workspace/company-project</bdi></p>
+    </div>
+  </section>
+
+  <section class="checklist" aria-label="قائمة المهام">
+    <p class="kicker">المطلوب منك</p>
+    <ol class="tasks" id="taskList">
+      <li><span class="mark" aria-hidden="true">✓</span><span class="label">خد src (الـ source) وحطه في backup</span></li>
+      <li><span class="mark" aria-hidden="true">✓</span><span class="label">حط debug.log جوه logs</span></li>
+      <li><span class="mark" aria-hidden="true">✓</span><span class="label">سمّي old_report بـ daily_report</span></li>
+      <li><span class="mark" aria-hidden="true">✓</span><span class="label">امسح temporary.txt بعد تأكيد</span></li>
+      <li><span class="mark" aria-hidden="true">✓</span><span class="label">راجع الهيكل كله</span></li>
+    </ol>
+  </section>
+
+  <section class="gate" id="gate">
+    <label for="name">الاسم</label>
+    <input id="name" name="name" autocomplete="name" maxlength="60" required>
+    <label for="seat">رقم الجلوس</label>
+    <input id="seat" name="seat" inputmode="text" autocomplete="off" maxlength="20" required>
+    <button id="start" type="button">يلا نبدأ</button>
+    <p class="msg" id="gateMsg" role="status"></p>
+  </section>
+
+  <section id="work" hidden>
+    <div class="top">
+      <div>
+        <h2 id="hello"></h2>
+        <p class="muted" id="seatLine"></p>
+      </div>
+      <p class="score" aria-live="polite"><span>التقدم</span> <bdi id="score" dir="ltr">0 / 5</bdi></p>
+    </div>
+    <section class="ask" id="ask">
+      <p class="kicker" id="askKicker">اللي واقف دلوقتي</p>
+      <p class="task" id="taskBody"></p>
+      <div class="why" id="why" hidden>
+        <div class="why-head">
+          <span class="why-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5 9.2 16.7 19 7.5"/></svg></span>
+          <div>
+            <p class="kicker">اتعمل ✓ — كمّل</p>
+            <p class="why-en" id="whyEn" hidden></p>
+          </div>
+        </div>
+        <p class="why-body" id="whyBody"></p>
+      </div>
+    </section>
+    <section class="report" id="reportCard" hidden>
+      <h2 id="reportTitle">التقرير</h2>
+      <p id="reportBody"></p>
+      <div class="report-actions" id="reportActions"></div>
+    </section>
+    <div class="stage">
+      <section class="tty" aria-label="طرفية لينكس">
+        <div class="tty-bar">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>bash</span>
+          <span class="tty-title" id="ttyTitle">student@ubuntu: ~</span>
+        </div>
+        <div class="tty-scroll" id="ttyScroll"></div>
+        <form class="tty-line" id="ttyForm">
+          <div class="ps1" aria-hidden="true"><span class="user">student@ubuntu</span>:<span class="path" id="promptPath">~</span>$</div>
+          <input id="cmd" dir="ltr" lang="en" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="اكتب الأمر هنا" placeholder="اكتب الأمر هنا" maxlength="400">
+        </form>
+      </section>
+      <section class="desk" aria-label="نافذة الملفات">
+        <div class="desk-bar"><span>مستكشف الملفات</span><span id="deskEffect"></span></div>
+        <div class="addr" id="addr">/home/student</div>
+        <div class="icons" id="icons"></div>
+        <pre class="pad" id="pad" hidden></pre>
+      </section>
+    </div>
+    <p class="msg" id="runMsg" role="status"></p>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const HOME = "/home/student";
+const ASSIGN = "backup";
+const PROJ = HOME + "/workspace/company-project";
+const DEFAULT_BLURB = "يا جماعة السيرفر واقف والملف مقفول (temporary.txt).\nمحتاجين باك أب حالاً قبل ما نلمس حاجة.\nخدوا src (الـ source) وحطوه في backup.\ndebug.log حطوه في logs.\nold_report سمّوه daily_report.\nامسحوا temporary.txt بعد ما تتأكدوا.\nوفي الآخر راجعوا الدنيا كلها.";
+function firstName(full) {
+  const parts = String(full || "").trim().split(/\s+/).filter(Boolean);
+  const titles = new Set(["م", "د", "أ", "ا", "المهندس", "الدكتور", "الأستاذ", "أستاذ", "دكتور", "مهندس"]);
+  const bare = word => word.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "");
+  let i = 0;
+  while (i < parts.length && titles.has(bare(parts[i]))) i++;
+  if (i >= parts.length) return "";
+  let first = parts[i];
+  if ((first === "عبد" || first === "ابو" || first === "أبو") && parts[i + 1]) first += " " + parts[i + 1];
+  return first.slice(0, 30);
+}
+function namedBlurb(blurb, fullName) {
+  const text = blurb || DEFAULT_BLURB;
+  const first = firstName(fullName);
+  if (!first) return text;
+  return text.replace(/^يا جماعة/, "يا " + first);
+}
+{
+  const early = (new URLSearchParams(location.search).get("name") || "").trim();
+  if (early && $("assignBlurb")) $("assignBlurb").textContent = namedBlurb($("assignBlurb").textContent, early);
+}
+const DEFAULT_TASKS = [
+  "خد src (الـ source) وحطه في backup",
+  "حط debug.log جوه logs",
+  "سمّي old_report بـ daily_report",
+  "امسح temporary.txt بعد تأكيد",
+  "راجع الهيكل كله"
+];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+function mixHtml(text) {
+  return esc(text).replace(/[A-Za-z0-9_./~+-]+/g, m => "<bdi dir='ltr'>" + m + "</bdi>");
+}
+function shortPath(cwd) {
+  if (!cwd || cwd === HOME) return "~";
+  if (cwd.startsWith(HOME + "/")) return "~/" + cwd.slice(HOME.length + 1);
+  return cwd;
+}
+function ansiHtml(text) {
+  const src = String(text ?? "");
+  const re = /\u001b\[([0-9;]*)m/g;
+  let html = "", i = 0, cls = "", m;
+  while ((m = re.exec(src))) {
+    html += "<span class='" + cls + "'>" + esc(src.slice(i, m.index)) + "</span>";
+    const codes = m[1] ? m[1].split(";") : ["0"];
+    if (codes.includes("0") || codes.includes("")) cls = "";
+    if (codes.includes("34")) cls = "dir";
+    i = re.lastIndex;
+  }
+  html += "<span class='" + cls + "'>" + esc(src.slice(i)) + "</span>";
+  return html;
+}
+function promptHtml(cwd, command) {
+  return "<div class='ps1'><span class='user'>student@ubuntu</span>:<span class='path'>" + esc(shortPath(cwd)) + "</span>$ <span class='cmd'>" + esc(command) + "</span></div>";
+}
+function visibleLog(log) {
+  const rows = Array.isArray(log) ? log : [];
+  let cut = 0;
+  rows.forEach((row, i) => { if (String(row.command || "").trim() === "clear") cut = i + 1; });
+  return rows.slice(cut);
+}
+function paintClock() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, "0");
+  const mm = String(now.getMinutes()).padStart(2, "0");
+  $("waTime").textContent = hh + ":" + mm;
+  $("waClock").textContent = hh + ":" + mm;
+  const days = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  $("waDay").textContent = "اليوم · " + days[now.getDay()];
+}
+function paintTerm(student) {
+  const cwd = student.cwd || PROJ;
+  $("ttyTitle").textContent = "student@ubuntu: " + shortPath(cwd);
+  $("promptPath").textContent = shortPath(cwd);
+  $("ttyScroll").innerHTML = visibleLog(student.log).map(row => {
+    const out = row.output ? "<pre class='tout'>" + ansiHtml(row.output) + "</pre>" : "";
+    return promptHtml(row.cwd || PROJ, row.command || "") + out;
+  }).join("");
+  $("ttyScroll").scrollTop = $("ttyScroll").scrollHeight;
+}
+function say(el, text, kind) { el.textContent = text || ""; el.className = "msg" + (kind ? " " + kind : ""); }
+async function api(action, body) {
+  const payload = Object.assign({ assignment: ASSIGN }, body || {});
+  const q = "action=" + encodeURIComponent(action) + "&assignment=" + encodeURIComponent(ASSIGN);
+  const r = await fetch("../api.php?" + q, {
+    method: body || action === "register" || action === "run" ? "POST" : (action === "me" || action === "place" ? "GET" : "POST"),
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    body: (action === "me" || action === "place") ? undefined : JSON.stringify(payload)
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || "تعذر الاتصال.");
+  return data;
+}
+function paintBrief(data) {
+  const meta = (data && data.meta) || (data && data.student && data.student.meta) || {};
+  const who = (data && data.student && data.student.name) || (new URLSearchParams(location.search).get("name") || "");
+  $("assignBlurb").textContent = namedBlurb(meta.blurb, who);
+  if (meta.cwd) $("assignCwd").textContent = shortPath(meta.cwd);
+  const tasks = Array.isArray(meta.tasks) && meta.tasks.length ? meta.tasks : DEFAULT_TASKS;
+  const steps = (data && data.student && data.student.steps) || [];
+  const progress = (data && data.student && data.student.progress) || 0;
+  $("taskList").innerHTML = tasks.map((t, i) => {
+    const done = !!(steps[i] && steps[i].ok);
+    const now = !done && i === progress && !!(data && data.student);
+    const cls = done ? "done" : (now ? "now-step" : "");
+    const mark = done ? "✓" : (now ? "→" : "");
+    return "<li class='" + cls + "'><span class='mark' aria-hidden='true'>" + mark + "</span><span class='label'>" + mixHtml(t) + "</span></li>";
+  }).join("");
+}
+const folderSvg = '<svg class="glyph" viewBox="0 0 48 40" aria-hidden="true"><path fill="#e8b931" d="M4 10h16l4 5h20v21H4z"/><path fill="#f5d36a" d="M4 16h40v20H4z"/></svg>';
+const fileSvg = '<svg class="glyph" viewBox="0 0 48 40" aria-hidden="true"><path fill="#fff" stroke="#8aa0b4" stroke-width="2" d="M12 4h16l8 8v24H12z"/><path fill="#d7e3ee" d="M28 4v8h8"/></svg>';
+function paintDesk(student) {
+  const cwd = student.cwd || PROJ;
+  $("addr").textContent = cwd;
+  const fresh = new Set(student.fresh || []);
+  const gone = student.gone || [];
+  const items = student.items || [];
+  const bits = items.map(it => {
+    const mark = fresh.has(it.name) ? " fresh" : "";
+    return "<div class='icon" + mark + "'>" + (it.type === "dir" ? folderSvg : fileSvg) + "<span>" + esc(it.name) + "</span></div>";
+  });
+  gone.forEach(name => {
+    if (fresh.has(name)) return;
+    bits.push("<div class='icon gone'>" + fileSvg + "<span>" + esc(name) + "</span></div>");
+  });
+  $("icons").innerHTML = bits.join("") || "<p class='msg'>المجلد فارغ</p>";
+  $("deskEffect").textContent = "";
+  $("pad").hidden = true;
+}
+let shownWhy = "";
+function paint(data) {
+  paintClock();
+  paintBrief(data);
+  const student = data.student;
+  $("gate").hidden = !!student;
+  $("work").hidden = !student;
+  if (!student) {
+    if (data.pendingName) $("name").value = data.pendingName;
+    return;
+  }
+  pointLab(student.name, student.seat);
+  $("hello").textContent = student.name || "";
+  $("seatLine").textContent = "رقم الجلوس " + (student.seat || "");
+  $("score").textContent = (student.progress || 0) + " / " + (student.total || 0);
+  const cur = student.current;
+  const tasks = (student.meta && student.meta.tasks) || DEFAULT_TASKS;
+  const taskLabel = cur ? (tasks[student.progress] || cur.meaning || "") : "";
+  $("askKicker").textContent = cur ? "اللي واقف دلوقتي" : "خلصت. بعتنا ميم إن الدنيا تمام.";
+  $("taskBody").hidden = !cur;
+  $("taskBody").innerHTML = cur ? mixHtml(taskLabel) : "";
+  const whyOn = !!student.why;
+  $("why").hidden = !whyOn;
+  if (whyOn) {
+    $("whyEn").hidden = true;
+    $("whyBody").innerHTML = mixHtml(student.why || "");
+    if (student.whyId && student.whyId !== shownWhy) {
+      shownWhy = student.whyId;
+      const card = $("why");
+      card.classList.remove("show");
+      void card.offsetWidth;
+      card.classList.add("show");
+    }
+  }
+  paintTerm(student);
+  paintDesk(student);
+  paintReport(student);
+  const cmd = $("cmd");
+  cmd.disabled = !cur;
+  cmd.placeholder = cur ? "اكتب الأمر هنا" : "تم";
+  if (cur) setTimeout(() => cmd.focus(), 0);
+}
+function paintReport(student) {
+  const card = $("reportCard");
+  const gate = student && student.report;
+  if (!card) return;
+  if (!gate) { card.hidden = true; return; }
+  const lessonFull = gate.lessonDone === gate.lessonTotal && gate.lessonTotal > 0;
+  const backupFull = gate.backupDone === gate.backupTotal && gate.backupTotal > 0;
+  if (!lessonFull && !backupFull) { card.hidden = true; return; }
+  card.hidden = false;
+  const home = "../";
+  const q = "name=" + encodeURIComponent(student.name || "") + "&seat=" + encodeURIComponent(student.seat || "");
+  const page = home + gate.page + "?" + q;
+  const pdf = home + gate.pdf + "&" + q;
+  const actions = $("reportActions");
+  if (gate.ready) {
+    $("reportTitle").textContent = "تقريرك جاهز";
+    $("reportBody").textContent = "خلّصت الأوامر والباك أب. التقرير فيه اسمك ورقم جلوسك، وتقدر تفتحه تاني في أي وقت، وتحمّله PDF عشان ترفعه.";
+    actions.innerHTML = "<a class='report-go' href='" + page + "'>افتح التقرير</a><a class='report-dl' href='" + pdf + "'>حمّل PDF</a>";
+    return;
+  }
+  if (!backupFull) {
+    $("reportTitle").textContent = "فاضل الباك أب";
+    $("reportBody").textContent = "خلّصت أوامر المعمل. التقرير يظهر لما تخلّص الباك أب كمان.";
+    actions.innerHTML = "<a class='report-go' href='" + home + "backup/?" + q + "'>كمّل الباك أب</a>";
+    return;
+  }
+  $("reportTitle").textContent = "فاضل المعمل";
+  $("reportBody").textContent = "خلّصت الباك أب. التقرير يظهر لما تخلّص أوامر المعمل كمان.";
+  actions.innerHTML = "<a class='report-go' href='" + home + "?" + q + "'>كمّل المعمل</a>";
+}
+document.querySelector(".tty").addEventListener("click", e => {
+  if (e.target.closest("a,button")) return;
+  $("cmd").focus();
+});
+let hand = "";
+let clipNote = false;
+let composing = false;
+let compOK = true;
+function refuseClip() {
+  if (clipNote) return;
+  clipNote = true;
+  say($("runMsg"), "النسخ واللصق ممنوع. اكتب بنفسك.", "err");
+  setTimeout(() => { clipNote = false; }, 500);
+}
+function restoreHand() {
+  const cmd = $("cmd");
+  if (cmd.value !== hand) {
+    cmd.value = hand;
+    const end = hand.length;
+    if (cmd.setSelectionRange) cmd.setSelectionRange(end, end);
+  }
+}
+function isLineBreak(e) {
+  return e.inputType === "insertLineBreak" || e.inputType === "insertParagraph";
+}
+// Gboard sends the whole composing word on every key. Cancelling that
+// makes Android commit a letter only when Space is pressed: "w h o".
+function isComposition(e) {
+  return composing || e.isComposing || e.inputType === "insertCompositionText" || e.inputType === "deleteCompositionText";
+}
+function codePoints(s) {
+  return Array.from(s || "");
+}
+function oneStep(prev, next) {
+  const a = codePoints(prev);
+  const b = codePoints(next);
+  if (a.length === b.length && a.every((ch, i) => ch === b[i])) return true;
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  let j = 0;
+  while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+  return a.length - i - j <= 1 && b.length - i - j <= 1;
+}
+function isDelete(e) {
+  return e.inputType === "deleteContentBackward" || e.inputType === "deleteContentForward" || e.inputType === "deleteByCut";
+}
+function keepValue() {
+  hand = $("cmd").value;
+}
+function cleanMarks(s) {
+  return String(s || "").replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, "");
+}
+function asciiDot(ch) {
+  return /[。．․﹒｡٫۔·‧]/.test(ch) ? "." : ch;
+}
+function isGap(ch) {
+  return ch === " " || ch === "\u00a0" || ch === "\u202f";
+}
+function normalizeDots(s) {
+  return codePoints(cleanMarks(s)).map(ch => isGap(ch) ? " " : asciiDot(ch)).join("");
+}
+function tidyDots(prev, value) {
+  const norm = normalizeDots(value);
+  const a = codePoints(prev);
+  const b = codePoints(norm);
+  if (b.length === a.length + 2) {
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    if (b[i] === "." && b[i + 1] === " " && a.slice(i).join("") === b.slice(i + 2).join("")) {
+      return a.slice(0, i).join("") + "." + b.slice(i + 2).join("");
+    }
+  }
+  return norm;
+}
+function keystroke(data) {
+  if (typeof data !== "string") return null;
+  const chars = codePoints(normalizeDots(data));
+  if (chars.length === 1) return chars[0];
+  if (chars.length === 2 && chars[1] === " ") return chars[0];
+  return false;
+}
+function dotCommit(data) {
+  const chars = codePoints(normalizeDots(data));
+  if (chars.length < 2) return null;
+  const spaced = chars[chars.length - 1] === " ";
+  const dotAt = spaced ? chars.length - 2 : chars.length - 1;
+  if (dotAt < 0 || chars[dotAt] !== ".") return null;
+  const stem = chars.slice(0, dotAt).join("");
+  const cur = $("cmd").value;
+  if (stem === "" || cur.endsWith(stem) || hand.endsWith(stem)) return ".";
+  return null;
+}
+function putChunk(chunk) {
+  const cmd = $("cmd");
+  const cur = cmd.value;
+  const start = cmd.selectionStart == null ? cur.length : cmd.selectionStart;
+  const end = cmd.selectionEnd == null ? start : cmd.selectionEnd;
+  cmd.value = cur.slice(0, start) + chunk + cur.slice(end);
+  const caret = start + chunk.length;
+  if (cmd.setSelectionRange) cmd.setSelectionRange(caret, caret);
+  keepValue();
+}
+function isKeyInsert(e) {
+  return e.inputType === "insertText" || e.inputType === "insertReplacementText";
+}
+function settleKey(e) {
+  const cmd = $("cmd");
+  const prev = hand;
+  const tidy = tidyDots(prev, cmd.value);
+  if (tidy !== cmd.value) {
+    const caret = cmd.selectionStart == null ? tidy.length : cmd.selectionStart;
+    const delta = codePoints(cmd.value).length - codePoints(tidy).length;
+    cmd.value = tidy;
+    const pos = Math.max(0, caret - delta);
+    if (cmd.setSelectionRange) cmd.setSelectionRange(pos, pos);
+  }
+  if (cmd.value === prev || oneStep(prev, cmd.value)) { keepValue(); return; }
+  restoreHand();
+  refuseClip();
+}
+$("cmd").addEventListener("compositionstart", () => {
+  composing = true;
+  compOK = true;
+});
+$("cmd").addEventListener("compositionend", () => {
+  composing = false;
+  if (!compOK) {
+    compOK = true;
+    restoreHand();
+    refuseClip();
+    return;
+  }
+  const tidy = tidyDots(hand, $("cmd").value);
+  if (tidy !== $("cmd").value) {
+    $("cmd").value = tidy;
+    const end = tidy.length;
+    if ($("cmd").setSelectionRange) $("cmd").setSelectionRange(end, end);
+  }
+  keepValue();
+});
+$("cmd").addEventListener("beforeinput", e => {
+  if (isLineBreak(e) || isComposition(e) || isDelete(e)) return;
+  if (e.data == null || e.data === "") return;
+  const chunk = keystroke(e.data);
+  if (typeof chunk === "string") {
+    if (chunk !== e.data) {
+      e.preventDefault();
+      putChunk(chunk);
+    }
+    return;
+  }
+  const dot = dotCommit(e.data);
+  if (dot) {
+    e.preventDefault();
+    putChunk(dot);
+    return;
+  }
+  e.preventDefault();
+  restoreHand();
+  refuseClip();
+});
+$("cmd").addEventListener("input", e => {
+  if (isLineBreak(e)) return;
+  if (isComposition(e)) {
+    const cmd = $("cmd");
+    const tidy = tidyDots(hand, cmd.value);
+    if (tidy === hand || oneStep(hand, tidy)) {
+      if (tidy !== cmd.value) {
+        const caret = cmd.selectionStart == null ? tidy.length : cmd.selectionStart;
+        const delta = codePoints(cmd.value).length - codePoints(tidy).length;
+        cmd.value = tidy;
+        const pos = Math.max(0, caret - delta);
+        if (cmd.setSelectionRange) cmd.setSelectionRange(pos, pos);
+      }
+      keepValue();
+      return;
+    }
+    if (composing) { compOK = false; return; }
+    restoreHand();
+    refuseClip();
+    return;
+  }
+  if (isDelete(e)) { keepValue(); return; }
+  settleKey(e);
+});
+$("cmd").addEventListener("paste", e => {
+  const clip = e.clipboardData ? (e.clipboardData.getData("text/plain") || e.clipboardData.getData("text") || "") : "";
+  if (!clip) return;
+  const chunk = keystroke(clip);
+  const dot = chunk === false ? dotCommit(clip) : null;
+  e.preventDefault();
+  if (typeof chunk === "string") putChunk(chunk);
+  else if (dot) putChunk(dot);
+  else { restoreHand(); refuseClip(); }
+}, true);
+["copy", "cut", "drop"].forEach(name => {
+  $("cmd").addEventListener(name, e => {
+    e.preventDefault();
+    restoreHand();
+    refuseClip();
+  }, true);
+});
+$("cmd").addEventListener("auxclick", e => {
+  if (e.button !== 1) return;
+  e.preventDefault();
+  restoreHand();
+  refuseClip();
+});
+$("cmd").addEventListener("contextmenu", e => e.preventDefault());
+$("ttyForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const command = $("cmd").value;
+  if (!command.trim()) {
+    say($("runMsg"), "اكتب الأمر كاملًا ثم Enter.", "err");
+    return;
+  }
+  $("cmd").disabled = true;
+  say($("runMsg"), "");
+  try {
+    const data = await api("run", { command });
+    if (data.ok === false) {
+      say($("runMsg"), data.message || "لسه واقفة. اكتب الأمر بنفسك.", "err");
+    } else {
+      $("cmd").value = "";
+      hand = "";
+      say($("runMsg"), data.notice || "", data.notice ? "warn" : "");
+    }
+    paint({ student: data.student });
+  } catch (err) {
+    say($("runMsg"), err.message, "err");
+  }
+  $("cmd").disabled = false;
+  $("cmd").focus();
+});
+$("cmd").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing) {
+    e.preventDefault();
+    if (!$("cmd").disabled) {
+      if (typeof $("ttyForm").requestSubmit === "function") $("ttyForm").requestSubmit();
+      else $("ttyForm").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    }
+    return;
+  }
+  const pasteKey = (e.ctrlKey || e.metaKey) && /^[cvxVCVX]$/.test(e.key);
+  const shiftInsert = e.shiftKey && e.key === "Insert";
+  const recall = e.key === "ArrowUp" || e.key === "ArrowDown";
+  if (pasteKey || shiftInsert) { e.preventDefault(); restoreHand(); refuseClip(); }
+  else if (recall) e.preventDefault();
+});
+$("cmd").addEventListener("keyup", e => {
+  if (e.isComposing || e.keyCode === 229) return;
+  const dotKey = e.key === "." || e.key === "Decimal" || e.code === "Period" || e.code === "NumpadDecimal" || e.keyCode === 190 || e.keyCode === 110;
+  if (!dotKey) return;
+  setTimeout(() => {
+    const cmd = $("cmd");
+    if (cmd.value === hand && !cmd.value.endsWith(".")) putChunk(".");
+  }, 0);
+});
+$("gate").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); $("start").click(); }
+});
+$("start").onclick = async () => {
+  $("start").disabled = true;
+  say($("gateMsg"), "");
+  try {
+    paint(await api("register", { name: $("name").value, seat: $("seat").value }));
+  } catch (err) { say($("gateMsg"), err.message, "err"); }
+  $("start").disabled = false;
+};
+paintClock();
+function linkIdentity() {
+  const q = new URLSearchParams(location.search);
+  return {
+    name: (q.get("name") || "").trim().slice(0, 60),
+    seat: (q.get("seat") || "").replace(/\s+/g, "").slice(0, 20)
+  };
+}
+function pointLab(name, seat) {
+  const link = document.getElementById("labLink");
+  if (!link) return;
+  const url = new URL("../", location.href);
+  url.search = "";
+  const n = String(name || "").trim();
+  const s = String(seat || "").replace(/\s+/g, "");
+  if (n) url.searchParams.set("name", n);
+  if (s) url.searchParams.set("seat", s);
+  link.href = url.href;
+}
+function fillFromLink() {
+  const ident = linkIdentity();
+  if (ident.name) $("name").value = ident.name;
+  if (ident.seat) $("seat").value = ident.seat;
+}
+async function enterFromLink(data) {
+  const ident = linkIdentity();
+  if (!ident.name || !ident.seat) return false;
+  const current = data && data.student;
+  const same = current
+    && String(current.seat || "").replace(/\s+/g, "") === ident.seat
+    && String(current.name || "").trim() === ident.name;
+  if (same) return false;
+  $("gate").hidden = true;
+  $("work").hidden = true;
+  try {
+    paint(await api("register", { name: ident.name, seat: ident.seat }));
+  } catch (err) {
+    $("gate").hidden = false;
+    fillFromLink();
+    say($("gateMsg"), err.message, "err");
+  }
+  return true;
+}
+pointLab(linkIdentity().name, linkIdentity().seat);
+api("me").then(async data => {
+  if (await enterFromLink(data)) return;
+  paint(data);
+  if (!data.student) {
+    fillFromLink();
+    pointLab(linkIdentity().name, linkIdentity().seat);
+  }
+}).catch(() => { say($("gateMsg"), "تعذر فتح الصفحة.", "err"); fillFromLink(); pointLab(linkIdentity().name, linkIdentity().seat); });
+</script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="prefs.js?v=20261112203403"></script>
+<title>معمل نظم تشغيل Linux</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Ubuntu+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="app.css?v=20261112203403">
+<style>
+:root{--u-orange:#e95420}
+.hero{position:relative; overflow:hidden; border-radius:24px; padding:clamp(22px,4vw,44px); color:#fff; background:linear-gradient(145deg,#140410 0%,#2a0c24 55%,#3d1234 100%); display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:24px; align-items:center}
+.hero h1{font-size:clamp(1.8rem,4vw,2.8rem)} .hero h1 em{font-style:normal; color:#ffd7c2}
+.hero p{margin:10px 0 0; color:#fff; line-height:1.8; max-width:52ch}
+.hero .term{direction:ltr; background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.15); border-radius:14px; padding:14px 16px; font:15px/1.6 "Ubuntu Mono",monospace; min-height:180px; white-space:pre-wrap}
+.hero .term .g{color:#8ae234; font-weight:700} .hero .term .b{color:#729fcf; font-weight:700} .cursor{display:inline-block; width:9px; height:17px; background:#fff; vertical-align:-3px; animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.admin{display:flex; align-items:center; gap:10px; margin-top:16px} .admin img{width:50px; height:50px; border-radius:50%; object-fit:cover; border:2px solid #ffd7c2} .admin b{display:block} .admin small{display:block; opacity:.85; font-size:.82rem}
+.stats{display:flex; gap:10px; flex-wrap:wrap; margin-top:16px}
+.stats span{padding:6px 12px; border-radius:99px; background:rgba(255,255,255,.14); font-size:.86rem}
+.levels{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:22px}
+.lv{padding:18px; display:grid; gap:10px; align-content:start; text-decoration:none; color:inherit; transition:transform .2s, box-shadow .2s; position:relative}
+a.lv:hover{transform:translateY(-4px); box-shadow:0 18px 40px rgba(16,50,60,.14)}
+.lv .n{display:grid; place-items:center; width:46px; height:46px; border-radius:14px; background:linear-gradient(135deg,#e95420,#b8327a); color:#fff; font:700 1.3rem "Ubuntu Mono",monospace}
+.lv.soon{opacity:.62} .lv.soon .n{background:var(--tint); color:var(--muted)}
+.lv h3{font-size:1.08rem} .lv p{margin:0; color:var(--muted); font-size:.9rem; line-height:1.7}
+.cmds{display:flex; flex-wrap:wrap; gap:4px; direction:ltr}
+.cmds code{font:600 .8rem "Ubuntu Mono",monospace; padding:2px 7px; border-radius:6px; background:var(--tint)}
+.pbar{height:8px; border-radius:99px; background:var(--tint); overflow:hidden} .pbar i{display:block; height:100%; background:linear-gradient(90deg,#e95420,#f6a03d)}
+.lv .meta{display:flex; justify-content:space-between; font-size:.82rem; color:var(--muted)}
+.tag{position:absolute; top:16px; inset-inline-end:16px; font-size:.74rem; padding:3px 10px; border-radius:99px; background:var(--tint); color:var(--muted)}
+.tag.done{background:rgba(36,163,95,.14); color:var(--ok)}
+.lv .lock{color:var(--fg); font-size:.86rem; font-weight:500}
+.path{list-style:none; display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 0; padding:0; counter-reset:p}
+.path li{display:flex; align-items:center; gap:6px; padding:6px 12px; border-radius:99px; background:rgba(255,255,255,.12); font-size:.86rem}
+.path li:not(:last-child)::after{content:"←"; margin-inline-start:6px; opacity:.6}
+.me{display:flex; align-items:center; gap:12px; margin-top:16px; padding:10px 12px; border-radius:16px; background:rgba(255,255,255,.1)}
+.me .ph{display:grid; place-items:center; width:54px; height:54px; border-radius:50%; overflow:hidden; background:linear-gradient(135deg,#e95420,#b8327a); cursor:pointer; flex:none; border:2px solid #ffd7c2}
+.me .ph img{width:100%; height:100%; object-fit:cover} .me .ph span{font-weight:700; font-size:1.3rem}
+.me div{flex:1; min-width:0} .me b{display:block} .me small{display:block; opacity:.85; font-size:.8rem} .me .acc{color:#ffd7c2}
+.me .btn{background:rgba(255,255,255,.14); color:#fff; border-color:rgba(255,255,255,.25)}
+.board{margin-top:22px; padding:18px; display:grid; gap:12px}
+.board h2{font-size:1.15rem} .board .tabs{display:flex; flex-wrap:wrap; gap:6px}
+.board .tabs button{padding:6px 14px; border-radius:99px; border:1px solid var(--line); background:var(--surface-2); cursor:pointer; font:inherit; font-size:.85rem; color:inherit}
+.board .tabs button.on{background:#e95420; color:#fff; border-color:#e95420}
+.board .list{display:grid; gap:6px} .board .row{display:flex; align-items:center; gap:10px; padding:8px 12px; border-radius:12px; background:var(--surface-2)}
+.board .row.me{outline:2px solid #e95420} .board .rk{width:32px; text-align:center} .board img,.board .av{width:36px; height:36px; border-radius:50%; object-fit:cover}
+.board .av{display:grid; place-items:center; background:var(--tint); font-weight:700} .board .nm{flex:1} .board .pt{color:#e95420} .board .empty{margin:0; color:var(--muted)}
+@media (max-width:760px){ .hero{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in"><a class="brand" href="index.html"><img src="assets/it-logo.png" alt=""><span><b class="b-long">معمل نظم تشغيل Linux</b><b class="b-short">معمل Linux</b><small>محاكاة Ubuntu: الطرفية والواجهة الرسومية جنباً إلى جنب</small></span></a><div class="spacer"></div><span id="prefsSlot"></span></div></header>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>تعلّم <em>Linux</em> على جهاز يعمل أمامك</h1>
+      <p>ستة دروس، كل درس يغطي محاضرة من مقرر Linux Essentials. في كل جزء تقرأ شرحاً قصيراً ثم تنفّذ بنفسك على الجهاز، وفي آخر الدرس اختبار عملي واختبار نظري. النجاح في الاختبار يفتح الدرس التالي.</p>
+      <ol class="path"><li><b>📘</b>اقرأ الشرح</li><li><b>⌨</b>نفّذ بنفسك</li><li><b>🛠</b>الاختبار العملي</li><li><b>📝</b>الاختبار النظري</li></ol>
+      <div class="me" id="me" hidden></div>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="term" id="demo"></div>
+  </section>
+  <section class="levels" id="levels"></section>
+  <section class="board card" id="board" hidden></section>
+</main>
+<script src="config.js?v=20261112203403"></script>
+<script src="api.js?v=20261112203403"></script>
+<script src="levels.js?v=20261112203403"></script>
+<script>
+(function () {
+  const get = k => { try { return JSON.parse(localStorage.getItem("linuxlab." + k)); } catch (e) { return null; } };
+  const prog = get("prog") || { xp: 0, learned: [], scores: {}, medals: {} };
+  const nameOf = l => l.title.replace(/^الدرس \d+ · /, "");
+  function cmdsOf(l) {
+    const out = [];
+    const add = s => String(s).split(/&&|\|\|/).forEach(part => {
+      const w = part.trim().split(/\s+/).filter(Boolean);
+      if (!w.length) return;
+      const c = w[0] === "sudo" ? (w.find((x, i) => i && !x.startsWith("-")) || "sudo") : w[0];
+      if (!c || /^[./~]/.test(c)) return;
+      if (!out.includes(c)) out.push(c);
+    });
+    (l.stages || []).forEach(s => {
+      (s.tasks || []).forEach(t => { if (t.show) add(t.show); });
+      ((s.ticket && s.ticket.solution) || []).forEach(add);
+    });
+    return out.slice(0, 8);
+  }
+  /* on the services site the server state decides progress, scores, closed levels and the level order */
+  const A = window.LabApi && window.LabApi.server ? window.LabApi : null;
+  let ST = null;
+  const doneOf = l => ST ? ST.progress.filter(p => p.lesson === l.id && p.done).map(p => p.stage) : ((((get("m." + l.id) || {}).p || {}).done) || []);
+  const scoreOf = l => { if (!ST) return (prog.scores || {})[l.id]; const a = ST.attempts.find(x => x.lesson === l.id && x.kind === "final"); return a ? (a.best ?? a.last) : null; };
+  const card = l => {
+    if (l.soon || !(l.stages && l.stages.length) || (ST && ST.locked.includes(l.id))) {
+      return `<div class="lv card soon"><span class="tag">${l.soon ? "يُضاف لاحقاً" : "مقفول حالياً"}</span><span class="n">${l.num}</span><h3>${nameOf(l)}</h3><p>${l.desc}</p></div>`;
+    }
+    const waitFor = ST && ST.waiting && ST.waiting[l.id] && LEVELS.find(x => x.id === ST.waiting[l.id]);
+    if (waitFor) return `<div class="lv card soon"><span class="tag">🔒 أنهِ الدرس ${waitFor.num} أولاً</span><span class="n">${l.num}</span><h3>${nameOf(l)}</h3><p>${l.desc}</p></div>`;
+    if (!(A && A.test) && !window.lessonOpen(l, id => scoreOf(LEVELS.find(x => x.id === id)))) {
+      const prev = LEVELS[LEVELS.indexOf(l) - 1];
+      return `<div class="lv card soon"><span class="tag">🔒 مقفول</span><span class="n">${l.num}</span><h3>${nameOf(l)}</h3><p>${l.desc}</p><p class="lock">انجح في الاختبار النظري للدرس ${prev ? prev.num : ""} بنسبة ${window.LESSON_PASS}% أو أكثر ليُفتح هذا الدرس.</p></div>`;
+    }
+    const doneIds = doneOf(l);
+    const n = l.stages.length, done = l.stages.filter(s => doneIds.includes(s.id)).length, pct = Math.round(done / n * 100);
+    const sc = scoreOf(l);
+    const tag = done === n ? "✓ أتممته" : done ? "متابعة" : "ابدأ";
+    return `<a class="lv card" href="linux.html?l=${l.id}"><span class="tag ${done === n ? "done" : ""}">${tag}</span><span class="n">${l.num}</span><h3>${nameOf(l)}</h3><p>${l.desc}</p>
+      <div class="cmds">${cmdsOf(l).map(c => `<code>${c}</code>`).join("")}</div>
+      <div class="pbar"><i style="width:${pct}%"></i></div><div class="meta"><span>المحاضرة ${l.lecture} · ${done} من ${n} خطوة</span><span>${sc != null ? "الاختبار: " + sc + "%" : ""}</span></div></a>`;
+  };
+  function render() {
+    const open = LEVELS.filter(l => l.stages && l.stages.length && !(ST && ST.locked.includes(l.id)));
+    const finished = open.filter(l => l.stages.every(s => doneOf(l).includes(s.id))).length;
+    document.getElementById("levels").innerHTML = LEVELS.map(card).join("") +
+      `<a class="lv card" href="linux.html"><span class="n">∞</span><h3>المعمل الحر</h3><p>جهاز Linux مفتوح دون مهام ولا اختبارات. كل الأوامر تعمل فيه: جرّب ما تريد، ولاحظ أثره في الواجهة الرسومية، وأعد ضبط الجهاز متى شئت.</p></a>`;
+    document.getElementById("stats").innerHTML = `<span>⭐ ${prog.xp || 0} نقطة</span><span>📖 ${(prog.learned || []).length} أمر في الدليل</span><span>✓ ${finished} من ${open.length} دروس</span>`;
+  }
+  render();
+
+  /* ---------- on the services site: the student, their photo, logout, and the honor board ---------- */
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  async function serverStart() {
+    try { ST = await A.state(); } catch (e) { return; }
+    try { const p = await A.machine("prog"); if (p) Object.assign(prog, p); } catch (e) {}
+    render();
+    A.start();
+    const me = document.getElementById("me");
+    me.hidden = false;
+    const kind = ST.access && ST.access.kind;
+    me.innerHTML = `<label class="ph" title="غيّر صورتك">${ST.photo ? `<img src="${ST.photo}" alt="">` : `<span>${esc((ST.name || "؟").trim()[0])}</span>`}<input type="file" accept="image/*" hidden id="phIn"></label>
+      <div><b>${esc(ST.name)}</b><small>رقم الجلوس ${esc(ST.seat)} · ${esc(ST.dept)}</small><small class="acc">${kind === "paid" ? "✓ المعمل مجاني لك (كراسة العملي)" : kind === "grant" ? "✓ المعمل مفتوح لك من الإدارة" : kind === "trial" ? "⏱ تجربة مجانية" : "انتهت التجربة المجانية"}</small></div>
+      <button class="btn sm" id="outBtn" type="button">تسجيل الخروج</button>`;
+    document.getElementById("outBtn").onclick = async () => { await A.logout(); location.href = A.servicesUrl || "/"; };
+    document.getElementById("phIn").onchange = e => photo(e.target.files[0]);
+    board();
+  }
+  /* the photo goes to the server as a small square JPEG */
+  function photo(file) {
+    if (!file) return;
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = async () => {
+      const c = document.createElement("canvas"), size = 256, k = Math.min(img.width, img.height);
+      c.width = c.height = size;
+      c.getContext("2d").drawImage(img, (img.width - k) / 2, (img.height - k) / 2, k, k, 0, 0, size, size);
+      try { await A.photo(c.toDataURL("image/jpeg", .85)); ST.photo = c.toDataURL("image/jpeg", .85); serverStart(); } catch (e) { alert("تعذر رفع الصورة. جرّب صورة أخرى."); }
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  }
+  /* top students of each level (by the exam that finished it) */
+  async function board() {
+    const levels = LEVELS.filter(l => l.stages && l.stages.length && !ST.locked.includes(l.id));
+    const box = document.getElementById("board");
+    const show = async id => {
+      box.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.id === id));
+      let r; try { r = await A.ranks(id); } catch (e) { return; }
+      box.querySelector(".list").innerHTML = r.top.length ? r.top.map(t => `<div class="row ${t.me ? "me" : ""}"><b class="rk">${t.rank <= 3 ? ["🥇", "🥈", "🥉"][t.rank - 1] : t.rank}</b>${t.photo ? `<img src="${t.photo}" alt="">` : `<span class="av">${esc(t.name.trim()[0])}</span>`}<span class="nm">${esc(t.name)}</span><b class="pt">${t.points}%</b></div>`).join("")
+        + (r.me && r.me.rank > 8 ? `<div class="row me"><b class="rk">${r.me.rank}</b><span class="nm">أنت</span><b class="pt">${r.me.points}%</b></div>` : "")
+        : '<p class="empty">لم يُنهِ أحد هذا الدرس بعد. كن أول من يظهر هنا!</p>';
+    };
+    box.hidden = false;
+    box.innerHTML = `<h2>🏆 لوحة الأوائل</h2><div class="tabs">${levels.map(l => `<button data-id="${l.id}" type="button">الدرس ${l.num}</button>`).join("")}</div><div class="list"></div>`;
+    box.querySelector(".tabs").onclick = e => { const b = e.target.closest("button"); if (b) show(b.dataset.id); };
+    if (levels.length) show(levels[0].id);
+  }
+  if (A) serverStart();
+
+  /* the hero terminal types a little session by itself */
+  const demo = document.getElementById("demo");
+  const lines = [["whoami", "student"], ["pwd", "/home/student"], ["ls", '<span class="b">Desktop  Documents  Downloads  Music  Pictures</span>'], ["mkdir linux-lab && cd linux-lab", ""], ["echo \"Hello Linux 🐧\" > hi.txt && cat hi.txt", "Hello Linux 🐧"]];
+  let path = "~", html = "", li = 0;
+  const P = () => `<span class="g">student@linux-lab</span>:<span class="b">${path}</span>$ `;
+  function next() {
+    if (li >= lines.length) { setTimeout(() => { html = ""; li = 0; path = "~"; next(); }, 3500); return; }
+    const [cmd, out] = lines[li++]; let i = 0;
+    (function type() {
+      demo.innerHTML = html + P() + cmd.slice(0, i) + '<span class="cursor"></span>';
+      if (i++ < cmd.length) return setTimeout(type, 55);
+      if (cmd.includes("cd linux-lab")) path = "~/linux-lab";
+      html += P().replace(path, cmd.includes("cd linux-lab") ? "~" : path) + cmd + "\n" + (out ? out + "\n" : "");
+      setTimeout(next, 700);
+    })();
+  }
+  next();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+/* IT Lab · shared styles for login, lessons, and admin pages. Same palette as the 3D lab. */
+:root{
+  --bg:#e4eaed; --surface:#ffffff; --surface-2:#f4f7f8; --line:rgba(16,60,70,.16);
+  --fg:#0b1d24; --muted:#4a5e68; --accent:#0e8f9d; --accent-2:#3f9e3a; --accent-soft:rgba(14,143,157,.12);
+  --ok:#24a35f; --err:#d8452f; --warn:#b98400; --orange:#e07a2c; --tint:rgba(16,60,70,.05);
+  --paper:#fff; --lt:100%; /* light panels; night mode turns them into the surface with a faint tint */
+  --f-display:"Readex Pro","Segoe UI",Tahoma,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+/* night mode (prefs.js sets data-theme) */
+:root[data-theme="dark"]{
+  --bg:#0c1519; --surface:#132228; --surface-2:#192c33; --line:rgba(150,215,225,.15);
+  --fg:#e2eef1; --muted:#93aab3; --accent:#2cc0cc; --accent-2:#6cc95a; --accent-soft:rgba(44,192,204,.15);
+  --ok:#3ccf7f; --err:#ff6f5a; --warn:#e6b84a; --orange:#f0924a; --tint:rgba(150,215,225,.07);
+  --paper:var(--surface-2); --lt:12%;
+  color-scheme:dark;
+}
+:root[data-theme="dark"] body{background-image:radial-gradient(circle,rgba(44,192,204,.08) 1.2px,transparent 1.6px)}
+:root[data-theme="dark"] .topbar{background:rgba(12,21,25,.86)}
+:root[data-theme="dark"] .input:focus{background:var(--surface)}
+:root[data-theme="dark"] .card{box-shadow:0 10px 30px rgba(0,0,0,.35)}
+:root[data-theme="dark"] .msg.warn{color:var(--warn)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0; direction:rtl; background:var(--bg); color:var(--fg); font-family:var(--f-display); font-size:15px; line-height:1.65;
+  background-image:radial-gradient(circle,rgba(14,143,157,.09) 1.2px,transparent 1.6px); background-size:26px 26px}
+h1,h2,h3{margin:0; line-height:1.3; text-wrap:balance}
+a{color:var(--accent)}
+.mono{font-family:var(--f-mono)} .ltr{direction:ltr; unicode-bidi:isolate}
+button,input,select{font:inherit; color:inherit}
+:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+.wrap{max-width:1180px; margin:0 auto; padding-inline:20px; padding-block:22px 60px}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:18px; box-shadow:0 10px 30px rgba(16,50,60,.07)}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; font-weight:600; border-radius:12px; padding:10px 18px; border:1px solid var(--line); background:var(--surface); cursor:pointer; text-decoration:none; color:inherit; white-space:nowrap;
+  transition:transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s, background-color .2s, border-color .2s, filter .2s; position:relative; overflow:hidden}
+.btn:hover:not(:disabled){transform:translateY(-2px); box-shadow:0 8px 20px rgba(16,50,60,.12)}
+.btn:active:not(:disabled){transform:scale(.97); transition-duration:.08s}
+.btn:disabled{opacity:.5; cursor:not-allowed}
+.btn.primary{background:linear-gradient(135deg,#12a3a8,#0e8f9d 55%,#3f9e3a); color:#fff; border-color:transparent; box-shadow:0 8px 24px rgba(14,143,157,.28)}
+.btn.primary:hover:not(:disabled){filter:brightness(1.06)}
+.btn.danger{color:var(--err); border-color:rgba(216,69,47,.35)}
+.btn.sm{padding:6px 12px; font-size:.84rem; border-radius:10px}
+.ripple{position:absolute; border-radius:50%; pointer-events:none; background:currentColor; opacity:.18; transform:scale(0); animation:ripple .55s ease-out forwards}
+@keyframes ripple{to{transform:scale(1); opacity:0}}
+.field{display:grid; gap:6px}
+.field label{font-weight:600; font-size:.9rem}
+.field small{color:var(--muted); font-size:.8rem}
+.input{width:100%; padding:12px 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--surface-2); transition:border-color .2s, box-shadow .2s, background-color .2s}
+.input:focus{outline:none; border-color:var(--accent); background:var(--paper); box-shadow:0 0 0 4px var(--accent-soft)}
+.msg{padding:10px 12px; border-radius:12px; font-size:.9rem; border:1px solid var(--line); background:var(--tint)}
+.msg.err{color:var(--err); border-color:rgba(216,69,47,.35); background:rgba(216,69,47,.06)}
+.msg.ok{color:var(--ok); border-color:rgba(36,163,95,.35); background:rgba(36,163,95,.06)}
+.msg.warn{color:#8a6300; border-color:rgba(185,132,0,.35); background:rgba(185,132,0,.07)}
+.eyebrow{font-size:.78rem; color:var(--accent-2); letter-spacing:.04em; font-weight:500}
+.topbar{position:sticky; top:env(safe-area-inset-top,0px); z-index:20; background:rgba(255,255,255,.88); backdrop-filter:blur(12px); border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1180px; margin:0 auto; padding:10px 20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.brand{display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit}
+.brand img{width:40px; height:auto}
+.brand b{display:block; font-size:1rem} .brand small{display:block; font-size:.76rem; color:var(--muted)}
+.brand .b-short{display:none}
+#prefsSlot{display:flex; align-items:center; flex:none}
+.topbar .spacer{flex:1}
+.who{display:flex; gap:10px; align-items:center; font-size:.88rem}
+.who b{display:block} .who small{display:block; color:var(--muted); font-family:var(--f-mono); font-size:.76rem; direction:ltr; text-align:end}
+.avatar{overflow:hidden; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:700; background:linear-gradient(135deg,#12a3a8,#3f9e3a)}
+.demo-banner{background:#fff6dd; color:#7a5b00; border-bottom:1px solid rgba(185,132,0,.3); font-size:.84rem; text-align:center; padding:6px 16px}
+.bar{height:8px; border-radius:8px; background:var(--tint); overflow:hidden}
+.bar i{display:block; height:100%; border-radius:8px; background:linear-gradient(90deg,#12a3a8,#3f9e3a); transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.pill{display:inline-flex; align-items:center; gap:6px; font-size:.78rem; padding:3px 10px; border-radius:99px; border:1px solid var(--line); white-space:nowrap}
+.pill.ok{color:var(--ok); border-color:rgba(36,163,95,.35); background:rgba(36,163,95,.07)}
+.pill.cur{color:var(--accent); border-color:rgba(14,143,157,.4); background:var(--accent-soft)}
+.pill.lock{color:var(--muted)}
+.pill.err{color:var(--err); border-color:rgba(216,69,47,.35)}
+footer.foot{text-align:center; color:var(--muted); font-size:.8rem; padding:24px 16px}
+@media (max-width:640px){
+  body{font-size:16px}
+  .wrap{padding-inline:14px}
+  .topbar-in{padding:8px 12px; gap:8px; flex-wrap:nowrap}
+  .brand{flex:1 1 auto; min-width:0; gap:8px}
+  .brand img{width:32px; flex:none}
+  .brand>span{min-width:0; display:block}
+  .brand b{font-size:.95rem; line-height:1.35; white-space:nowrap; display:block; overflow:hidden; text-overflow:ellipsis}
+  .brand .b-long{display:none} .brand .b-short{display:block}
+  .brand small{display:none}
+  .spacer{display:none}
+  #prefsSlot .prefs button{min-width:30px; height:30px; padding:0 5px}
+  .who{position:relative; flex:none; gap:0}
+  .who b,.who small{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+  .avatar{width:36px; height:36px; flex:none}
+  .btn.sm{min-height:40px}
+  img{max-width:100%; height:auto}
+}
+/* A phone that asked for the desktop site still has a touch screen. Keep the same compact header
+   instead of squeezing the wide header into a scaled-down page. */
+html.phone .topbar-in{flex-wrap:nowrap; padding:8px 12px; gap:8px}
+html.phone .brand{flex:1 1 auto; min-width:0; gap:8px}
+html.phone .brand img{width:32px}
+html.phone .brand small,html.phone .spacer{display:none}
+html.phone .brand b{font-size:.95rem; line-height:1.35; white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+html.phone .who{position:relative; flex:none; gap:0}
+html.phone .who b,html.phone .who small{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+html.phone .wrap,html.phone .card{min-width:0; max-width:100%}
+@media (prefers-reduced-motion: reduce){*{animation:none!important; transition:none!important}}

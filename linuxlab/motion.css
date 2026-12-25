@@ -1,0 +1,99 @@
+/* Linux Lab · Motion: the animated explainer videos and their player */
+.mv{display:grid; gap:0; width:100%; max-width:1100px; margin:0 auto; border-radius:16px; overflow:hidden; background:#12030f; box-shadow:0 30px 80px rgba(0,0,0,.5); user-select:none}
+.mv-screen{position:relative; width:100%; overflow:hidden; background:#1a0616; cursor:pointer}
+.mv-stage{position:absolute; top:0; right:0; width:1280px; height:720px; transform-origin:top right; font-family:"Readex Pro",system-ui,sans-serif; color:#fff; direction:rtl}
+.mv-scene{position:absolute; inset:0}
+.mv-svg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible}
+.mv-el{position:absolute; box-sizing:border-box; will-change:transform,opacity}
+.mv-big{position:absolute; inset:0; margin:auto; width:96px; height:96px; border-radius:50%; border:0; background:rgba(233,84,32,.92); color:#fff; font-size:2.4rem; cursor:pointer; box-shadow:0 0 0 12px rgba(233,84,32,.25); transition:opacity .25s, transform .25s}
+.mv.playing .mv-big{opacity:0; transform:scale(.7); pointer-events:none}
+.mv-end{position:absolute; inset:0; display:grid; place-items:center; background:rgba(18,3,15,.82); backdrop-filter:blur(4px); cursor:default}
+.mv-end>div{display:grid; justify-items:center; gap:14px; text-align:center; color:#fff; padding:20px}
+.mv-end b{font-size:1.25rem}
+.mv-cd{display:grid; place-items:center; width:64px; height:64px; border-radius:50%; border:3px solid #e95420; font:700 1.6rem "Ubuntu Mono",monospace; animation:mvCd 1s infinite}
+@keyframes mvCd{50%{box-shadow:0 0 0 10px rgba(233,84,32,.15)}}
+.mv-again{border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.08); color:#fff; border-radius:99px; padding:8px 16px; font:inherit; cursor:pointer}
+.mv-cap{min-height:64px; display:grid; place-items:center; padding:10px 16px; background:#1f0a1b; color:#fff; text-align:center; font:500 1.05rem/1.8 "Readex Pro",sans-serif; border-top:1px solid rgba(255,255,255,.06)}
+.mv-cap span{animation:mvCap .35s ease both; max-width:62ch}
+.mv-cap b{color:#ffb37f}
+.mv-cap code{font-family:"Ubuntu Mono",monospace; background:#300a24; color:#fff; padding:1px 7px; border-radius:6px; direction:ltr; unicode-bidi:isolate}
+@keyframes mvCap{from{opacity:0; transform:translateY(6px)}}
+.mv-bar{display:flex; align-items:center; gap:8px; padding:8px 10px; background:#170513}
+.mv-b{flex:none; min-width:40px; height:36px; border-radius:10px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); color:#fff; font:600 .85rem "Ubuntu Mono",monospace; cursor:pointer}
+.mv-b:hover{background:rgba(233,84,32,.3)}
+.mv-track{position:relative; flex:1; height:36px; display:flex; align-items:center}
+.mv-track::before{content:""; position:absolute; inset-inline:0; height:6px; border-radius:99px; background:rgba(255,255,255,.14)}
+.mv-fill{position:absolute; left:0; height:6px; border-radius:99px; background:linear-gradient(90deg,#e95420,#f6a03d); pointer-events:none}
+.mv-ticks i{position:absolute; top:50%; width:3px; height:12px; margin-top:-6px; background:rgba(255,255,255,.5); border-radius:2px; pointer-events:none}
+.mv-track input{position:relative; width:100%; margin:0; opacity:0; height:36px; cursor:pointer}
+.mv-time{flex:none; color:rgba(255,255,255,.75); font:.8rem "Ubuntu Mono",monospace; min-width:84px; text-align:center}
+@media (max-width:600px){ .mv{border-radius:0} .mv-cap{font-size:.95rem; min-height:78px; padding:8px 12px} .mv-b{min-width:36px; height:34px} .mv-time{display:none} }
+
+/* ---------- the picture ---------- */
+.mv-bg{inset:0; width:1280px; height:720px; background:radial-gradient(1200px 700px at 80% 0%,#4a1640 0%,#2a0c24 45%,#14030f 100%); overflow:hidden}
+.mv-bg i{position:absolute; border-radius:50%; filter:blur(60px); opacity:.55}
+.mv-bg .mv-o1{width:520px; height:520px; background:#e95420; right:-140px; top:calc(-180px + var(--p,0) * 120px); opacity:.25}
+.mv-bg .mv-o2{width:460px; height:460px; background:#77216f; left:-120px; bottom:calc(-200px + var(--p,0) * 80px); opacity:.45}
+.mv-bg .mv-gl{inset:0; width:auto; height:auto; border-radius:0; filter:none; opacity:.12; background-image:linear-gradient(rgba(255,255,255,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.35) 1px,transparent 1px); background-size:64px 64px; mask-image:radial-gradient(circle at 50% 40%,#000 0,transparent 75%)}
+.mv-kicker{text-align:center; font-size:30px; font-weight:600; color:#ffb37f; letter-spacing:.5px}
+.mv-title{text-align:center; font-size:72px; font-weight:700; line-height:1.3; text-shadow:0 6px 30px rgba(0,0,0,.4)}
+.mv-title em{font-style:normal; color:#f6a03d}
+.mv-underline{height:6px; border-radius:6px; background:linear-gradient(90deg,#e95420,#f6a03d); transform-origin:center; transform:scaleX(0)}
+.mv-h{font-size:46px; font-weight:700; text-align:center; width:1280px; left:0}
+.mv-h em{font-style:normal; color:#f6a03d}
+.mv-sub{font-size:30px; text-align:center; color:rgba(255,255,255,.82); width:1280px; left:0}
+.mv-chip{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:18px; border-radius:24px; background:rgba(255,255,255,.07); border:2px solid color-mix(in srgb,var(--c,#e95420) 70%,transparent); box-shadow:0 18px 50px rgba(0,0,0,.35), inset 0 0 40px color-mix(in srgb,var(--c,#e95420) 18%,transparent); text-align:center}
+.mv-chip .mv-ic{font-size:64px; line-height:1}
+.mv-chip b{font-size:32px; font-weight:700}
+.mv-chip small{font-size:22px; color:rgba(255,255,255,.75); line-height:1.4}
+.mv-chip.sm .mv-ic{font-size:44px} .mv-chip.sm b{font-size:26px} .mv-chip.sm small{font-size:19px}
+.mv-chip.on{background:color-mix(in srgb,var(--c,#e95420) 35%,transparent); border-color:var(--c,#e95420)}
+.mv-layer{display:flex; align-items:center; gap:18px; padding:0 28px; font-size:32px; font-weight:700; border-radius:18px; background:linear-gradient(90deg,color-mix(in srgb,var(--c) 92%,#000),color-mix(in srgb,var(--c) 65%,#000)); box-shadow:0 14px 40px rgba(0,0,0,.35); transition:box-shadow .3s}
+.mv-layer .mv-ic{font-size:40px}
+.mv-layer b{font-size:32px; font-weight:700}
+.mv-layer small{margin-inline-start:auto; font-size:23px; opacity:.92}
+.mv-layer.mv-glow{box-shadow:0 0 0 6px #fff, 0 0 60px var(--c)}
+.mv-glow{box-shadow:0 0 0 5px #f6a03d, 0 0 60px rgba(246,160,61,.7)!important}
+.mv-bullets{padding:30px 40px; border-radius:28px; background:rgba(255,255,255,.07); border:2px solid rgba(36,163,95,.55); display:grid; gap:18px}
+.mv-bullets .mv-hh{font-size:38px; color:#7ee2a8}
+.mv-li{display:flex; gap:18px; align-items:center; font-size:31px; line-height:1.45}
+.mv-li i{flex:none; display:grid; place-items:center; width:48px; height:48px; border-radius:50%; background:#24a35f; font-style:normal; font-weight:700; font-size:26px}
+.mv-term{border-radius:18px; overflow:hidden; background:#300a24; box-shadow:0 24px 70px rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.12); direction:ltr; text-align:left}
+.mv-term .mvt-bar{display:flex; align-items:center; gap:9px; height:44px; padding:0 16px; background:#2b2b2b}
+.mv-term .mvt-bar i{width:14px; height:14px; border-radius:50%; background:#ff5f57} .mv-term .mvt-bar i:nth-child(2){background:#febc2e} .mv-term .mvt-bar i:nth-child(3){background:#28c840}
+.mv-term .mvt-bar span{flex:1; text-align:center; color:#ddd; font:22px "Ubuntu Mono",monospace; margin-right:60px}
+.mv-term .mvt-tx{padding:18px 22px; font:28px/1.5 "Ubuntu Mono",monospace; color:#eee; white-space:pre-wrap}
+.mv-term .mvt-pr{color:#8ae234; font-weight:700} .mv-term .mvt-pd{color:#729fcf; font-weight:700}
+.mv-term .mvt-out{color:#ddd}
+.mv-term mark{background:transparent; color:inherit; border-radius:6px; padding:0 4px; transition:all .3s}
+.mv-term mark.on{background:#f6a03d; color:#1b0710; box-shadow:0 0 0 5px rgba(246,160,61,.3)}
+.mv-caret::after{content:"▌"; color:#fff; animation:mvBlink .8s steps(1) infinite}
+@keyframes mvBlink{50%{opacity:0}}
+.mv-monitor .mvm-scr{position:relative; width:100%; height:80%; border-radius:18px; background:#0b0b0b; border:14px solid #2d2d2d; box-shadow:0 30px 80px rgba(0,0,0,.6); overflow:hidden}
+.mv-monitor .mvm-in{position:absolute; inset:0; overflow:hidden}
+.mv-monitor .mvm-neck{width:16%; height:9%; margin:0 auto; background:linear-gradient(#3a3a3a,#262626)}
+.mv-monitor .mvm-foot{width:42%; height:4%; margin:0 auto; border-radius:10px 10px 4px 4px; background:#333}
+.mv-tag{padding:8px 20px; border-radius:99px; background:#e95420; font-size:26px; font-weight:700; white-space:nowrap}
+.mv-tag.g{background:#24a35f} .mv-tag.b{background:#0e8f9d} .mv-tag.m{background:#77216f} .mv-tag.d{background:rgba(255,255,255,.14)}
+.mv-year{display:grid; place-items:center; width:150px; height:150px; border-radius:50%; background:#2a0c24; border:5px solid #f6a03d; font:700 38px "Ubuntu Mono",monospace; color:#ffd7c2; box-shadow:0 0 40px rgba(246,160,61,.35)}
+.mv-card{padding:26px 30px; border-radius:24px; background:rgba(255,255,255,.08); border:2px solid rgba(255,255,255,.14); box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.mv-card h3{margin:0 0 10px; font-size:38px} .mv-card p{margin:0; font-size:28px; line-height:1.6; color:rgba(255,255,255,.85)}
+.mv-x{font-size:150px; color:#ff4d4d; font-weight:800; text-shadow:0 0 40px rgba(255,77,77,.6); line-height:1}
+.mv-ok{font-size:120px; color:#4ade80; text-shadow:0 0 40px rgba(74,222,128,.6); line-height:1}
+.mv-dot{width:64px; height:64px; border-radius:50%; display:grid; place-items:center; background:#f6a03d; color:#1b0710; font:800 34px "Ubuntu Mono",monospace; box-shadow:0 0 0 10px rgba(246,160,61,.25), 0 0 40px #f6a03d}
+.mv-piece{display:grid; place-items:center; border-radius:22px; font-size:34px; font-weight:700; box-shadow:0 18px 50px rgba(0,0,0,.4)}
+.mv-big-ic{font-size:150px; line-height:1; text-align:center; filter:drop-shadow(0 20px 40px rgba(0,0,0,.45))}
+.mv-tbl{border-collapse:collapse; font-size:27px; width:100%}
+.mv-tbl td{padding:9px 16px; border-bottom:1px solid rgba(255,255,255,.12)}
+.mv-lock{display:grid; place-items:center; border-radius:26px; background:linear-gradient(#5b2a50,#3a1234); border:4px solid #b56a9e}
+
+/* the theater over the lab */
+.theater{position:fixed; inset:0; z-index:80; display:grid; place-items:center; padding:20px; background:rgba(10,2,8,.88); backdrop-filter:blur(6px); animation:mvIn .35s ease both}
+@keyframes mvIn{from{opacity:0}}
+.theater .th-in{width:min(1100px,100%); display:grid; gap:10px}
+.theater .th-top{display:flex; align-items:center; justify-content:space-between; gap:10px; color:#fff; font-family:"Readex Pro",sans-serif}
+.theater .th-top b{font-size:1.05rem} .theater .th-top small{display:block; opacity:.7; font-size:.8rem}
+.theater .th-skip{border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.08); color:#fff; border-radius:99px; padding:7px 14px; font:inherit; font-size:.85rem; cursor:pointer; white-space:nowrap}
+.theater:fullscreen{padding:0; background:#000} .theater:fullscreen .th-top{display:none} .theater:fullscreen .th-in{width:min(100vw, calc((100vh - 130px) * 16 / 9))}
+@media (max-width:600px){ .theater{padding:0; place-items:start stretch} .theater .th-in{gap:0} .theater .th-top{padding:10px 12px; background:#170513} }
+@media (orientation:landscape) and (max-height:560px){ .theater{padding:6px} .theater .th-top{display:none} .theater .th-in{width:min(100%, calc((100vh - 120px) * 16 / 9))} .mv-cap{min-height:44px; padding:4px 10px; font-size:.9rem} .mv-bar{padding:4px 8px} }
